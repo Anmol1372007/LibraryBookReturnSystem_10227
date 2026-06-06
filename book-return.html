@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Return Form</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Segoe UI', sans-serif;
+      padding: 30px 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h2 {
+      text-align: center;
+      color: #0f3460;
+      font-size: 1.5rem;
+      margin-bottom: 28px;
+    }
+    .form-group { margin-bottom: 20px; }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      color: #222;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus,
+    input[type="date"]:focus { border-color: #0f3460; }
+    .radio-group { display: flex; gap: 14px; margin-top: 4px; }
+    .radio-label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: #444;
+      transition: all 0.2s;
+    }
+    .radio-label:has(input:checked) {
+      border-color: #0f3460;
+      background: #eef2ff;
+      color: #0f3460;
+      font-weight: 600;
+    }
+    .radio-label input { accent-color: #0f3460; }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: #0f3460;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: #16213e; }
+    .btn:active { transform: scale(0.98); }
+    .error-msg {
+      color: #c0392b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .hidden { display: none; }
+    .summary {
+      margin-top: 22px;
+      background: #f0f4ff;
+      border: 1.5px solid #c5d0f5;
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .summary h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+      margin-bottom: 10px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 5px 0;
+      border-bottom: 1px dashed #dde3f5;
+      color: #444;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row span:last-child { font-weight: 600; color: #0f3460; }
+    .link-btn {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      padding: 12px;
+      background: #27ae60;
+      color: #fff;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .link-btn:hover { background: #1e8449; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>📚 Book Return Form</h2>
+
+  <div class="form-group">
+    <label for="bookTitle">Book Title</label>
+    <input type="text" id="bookTitle" placeholder="Enter book title" />
+  </div>
+
+  <div class="form-group">
+    <label for="issueDate">Issue Date</label>
+    <input type="date" id="issueDate" />
+  </div>
+
+  <div class="form-group">
+    <label for="returnDate">Return Date</label>
+    <input type="date" id="returnDate" />
+  </div>
+
+  <div class="form-group">
+    <label>Book Type</label>
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" name="bookType" value="circulating" checked /> 📖 Circulating
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="bookType" value="reference" /> 🔖 Reference
+      </label>
+    </div>
+  </div>
+
+  <p id="formError" class="error-msg hidden"></p>
+  <button class="btn" onclick="submitReturn()">Submit Return</button>
+
+  <div id="summary" class="summary hidden">
+    <h4>Return Summary</h4>
+    <div id="summaryRows"></div>
+    <a id="fineLink" class="link-btn" href="#">💰 Proceed to Fine &amp; Payment →</a>
+  </div>
+</div>
+
+<script>
+  const ALLOWED_DAYS = { circulating: 7, reference: 1 };
+  const FINE_RATES   = { circulating: 5, reference: 10 };
+
+  function submitReturn() {
+    const title     = document.getElementById('bookTitle').value.trim();
+    const issueVal  = document.getElementById('issueDate').value;
+    const returnVal = document.getElementById('returnDate').value;
+    const bookType  = document.querySelector('input[name="bookType"]:checked').value;
+    const errEl     = document.getElementById('formError');
+
+    if (!title || !issueVal || !returnVal) {
+      errEl.textContent = 'Please fill in all fields.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const issue = new Date(issueVal), ret = new Date(returnVal);
+    if (ret < issue) {
+      errEl.textContent = 'Return date cannot be before issue date.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    errEl.classList.add('hidden');
+
+    const totalDays = Math.floor((ret - issue) / 86400000);
+    const allowed   = ALLOWED_DAYS[bookType];
+    const overdue   = Math.max(0, totalDays - allowed);
+    const fine      = overdue * FINE_RATES[bookType];
+
+    const rows = [
+      ['Book Title',    title],
+      ['Book Type',     bookType.charAt(0).toUpperCase() + bookType.slice(1)],
+      ['Issue Date',    fmtDate(issueVal)],
+      ['Return Date',   fmtDate(returnVal)],
+      ['Days Borrowed', totalDays + ' day(s)'],
+      ['Status',        overdue > 0 ? overdue + ' day(s) overdue' : 'On time'],
+    ];
+
+    document.getElementById('summaryRows').innerHTML = rows.map(([k, v]) =>
+      `<div class="summary-row"><span>${k}</span><span>${v}</span></div>`
+    ).join('');
+
+    // Pass data to fine page via URL params
+    const params = new URLSearchParams({ title, issueVal, returnVal, bookType, totalDays, overdue, fine });
+    document.getElementById('fineLink').href = 'fine-payment.html?' + params.toString();
+
+    document.getElementById('summary').classList.remove('hidden');
+  }
+
+  function fmtDate(v) {
+    return new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+</script>
+</body>
+</html>

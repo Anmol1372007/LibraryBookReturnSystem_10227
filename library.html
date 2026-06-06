@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Library Book Return System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Segoe UI', sans-serif;
+      padding: 30px 16px;
+    }
+    .container { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 20px; }
+    .card { background: #fff; border-radius: 16px; padding: 32px 36px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    h2 { text-align: center; color: #0f3460; font-size: 1.4rem; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; margin-bottom: 6px; font-size: 0.82rem; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+    input[type="text"], input[type="date"] { width: 100%; padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 0.95rem; outline: none; color: #222; transition: border-color 0.2s; }
+    input[type="text"]:focus, input[type="date"]:focus { border-color: #0f3460; }
+    .radio-group { display: flex; gap: 16px; margin-top: 4px; }
+    .radio-label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border: 1.5px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 0.9rem; color: #444; transition: all 0.2s; }
+    .radio-label:has(input:checked) { border-color: #0f3460; background: #eef2ff; color: #0f3460; font-weight: 600; }
+    .radio-label input[type="radio"] { accent-color: #0f3460; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.1s; letter-spacing: 0.3px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #0f3460; color: #fff; }
+    .btn-primary:hover { background: #16213e; }
+    .btn-success { background: #27ae60; color: #fff; }
+    .btn-success:hover { background: #1e8449; }
+    .btn-outline { background: transparent; border: 2px solid #0f3460; color: #0f3460; }
+    .btn-outline:hover { background: #eef2ff; }
+    .fine-banner { border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; text-align: center; }
+    .fine-banner.overdue { background: #fdecea; border: 1.5px solid #e74c3c; color: #c0392b; }
+    .fine-banner.ontime { background: #eafaf1; border: 1.5px solid #2ecc71; color: #1e8449; }
+    .fine-banner .amount { font-size: 2rem; font-weight: 800; margin: 6px 0 2px; }
+    .fine-banner .sublabel { font-size: 0.85rem; opacity: 0.8; }
+    .breakdown { background: #f8f9fa; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; }
+    .breakdown h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: #888; margin-bottom: 12px; }
+    .breakdown-row { display: flex; justify-content: space-between; font-size: 0.9rem; color: #444; padding: 5px 0; border-bottom: 1px dashed #e0e0e0; }
+    .breakdown-row:last-child { border-bottom: none; font-weight: 700; color: #0f3460; }
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .method-card { border: 1.5px solid #ddd; border-radius: 10px; padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.2s; font-size: 0.88rem; color: #444; }
+    .method-card .method-icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+    .method-card:hover { border-color: #0f3460; background: #eef2ff; }
+    .method-card.selected { border-color: #0f3460; background: #eef2ff; color: #0f3460; font-weight: 700; }
+    .receipt { border: 2px dashed #0f3460; border-radius: 12px; padding: 24px; background: #fafbff; }
+    .receipt-header { text-align: center; margin-bottom: 18px; }
+    .receipt-header .check { font-size: 2.5rem; }
+    .receipt-header h3 { color: #0f3460; font-size: 1.1rem; margin-top: 6px; }
+    .receipt-header p { font-size: 0.8rem; color: #888; margin-top: 2px; }
+    .receipt-row { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 6px 0; border-bottom: 1px solid #eee; color: #444; }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-row .key { color: #888; }
+    .receipt-row .val { font-weight: 600; color: #222; }
+    .receipt-total { margin-top: 14px; padding: 12px; background: #0f3460; border-radius: 8px; display: flex; justify-content: space-between; color: #fff; font-weight: 700; font-size: 1rem; }
+    .receipt-id { text-align: center; margin-top: 14px; font-size: 0.75rem; color: #aaa; letter-spacing: 1px; }
+    .error-msg { color: #c0392b; font-size: 0.85rem; margin-top: 8px; text-align: center; }
+    .hidden { display: none; }
+    .btn-row { display: flex; gap: 10px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { max-width: 100%; }
+      #returnForm, #finePanel, #paymentPanel { display: none !important; }
+      #receiptPanel { display: block !important; }
+      .card { box-shadow: none; }
+      .btn-row { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- STEP 1: Return Form -->
+  <div class="card" id="returnForm">
+    <h2>📚 Book Return</h2>
+    <div class="form-group">
+      <label for="bookTitle">Book Title</label>
+      <input type="text" id="bookTitle" placeholder="Enter book title" />
+    </div>
+    <div class="form-group">
+      <label for="issueDate">Issue Date</label>
+      <input type="date" id="issueDate" />
+    </div>
+    <div class="form-group">
+      <label for="returnDate">Return Date</label>
+      <input type="date" id="returnDate" />
+    </div>
+    <div class="form-group">
+      <label>Book Type</label>
+      <div class="radio-group">
+        <label class="radio-label">
+          <input type="radio" name="bookType" value="circulating" checked /> 📖 Circulating
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="bookType" value="reference" /> 🔖 Reference
+        </label>
+      </div>
+    </div>
+    <p id="formError" class="error-msg hidden"></p>
+    <button class="btn btn-primary" onclick="calculateFine()">🧮 Calculate Fine</button>
+  </div>
+
+  <!-- STEP 2: Fine Result -->
+  <div class="card hidden" id="finePanel">
+    <h2>💰 Fine Details</h2>
+    <div id="fineBanner" class="fine-banner"></div>
+    <div class="breakdown">
+      <h4>Breakdown</h4>
+      <div id="breakdownRows"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="resetForm()">← Back</button>
+      <button class="btn btn-success" id="payBtn" onclick="showPayment()">💳 Pay Fine</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Payment -->
+  <div class="card hidden" id="paymentPanel">
+    <h2>💳 Payment</h2>
+    <p style="font-size:0.88rem;color:#666;margin-bottom:16px;text-align:center;">Select a payment method to proceed</p>
+    <div class="method-grid">
+      <div class="method-card" onclick="selectMethod(this,'Cash')">
+        <span class="method-icon">💵</span>Cash
+      </div>
+      <div class="method-card" onclick="selectMethod(this,'UPI')">
+        <span class="method-icon">📱</span>UPI
+      </div>
+      <div class="method-card" onclick="selectMethod(this,'Card')">
+        <span class="method-icon">💳</span>Debit / Credit Card
+      </div>
+      <div class="method-card" onclick="selectMethod(this,'Net Banking')">
+        <span class="method-icon">🏦</span>Net Banking
+      </div>
+    </div>
+    <p id="payError" class="error-msg hidden">Please select a payment method.</p>
+    <button class="btn btn-success" onclick="confirmPayment()">✅ Confirm Payment</button>
+  </div>
+
+  <!-- STEP 4: Receipt -->
+  <div class="card hidden" id="receiptPanel">
+    <h2>🧾 Receipt</h2>
+    <div class="receipt">
+      <div class="receipt-header">
+        <div class="check">✅</div>
+        <h3>Payment Successful</h3>
+        <p id="receiptDate"></p>
+      </div>
+      <div id="receiptRows"></div>
+      <div class="receipt-total">
+        <span>Total Paid</span>
+        <span id="receiptTotal"></span>
+      </div>
+      <div class="receipt-id" id="receiptId"></div>
+    </div>
+    <div class="btn-row" style="margin-top:18px;">
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Print Receipt</button>
+      <button class="btn btn-primary" onclick="resetAll()">🔄 New Return</button>
+    </div>
+  </div>
+
+</div>
+<script>
+  const FINE_RATES   = { circulating: 5, reference: 10 };
+  const ALLOWED_DAYS = { circulating: 7, reference: 1 };
+  let fineData = {}, selectedMethod = null;
+
+  function show(id)  { document.getElementById(id).classList.remove('hidden'); }
+  function hide(id)  { document.getElementById(id).classList.add('hidden'); }
+  function scroll(id){ document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+  function calculateFine() {
+    const title     = document.getElementById('bookTitle').value.trim();
+    const issueVal  = document.getElementById('issueDate').value;
+    const returnVal = document.getElementById('returnDate').value;
+    const bookType  = document.querySelector('input[name="bookType"]:checked').value;
+    const errEl     = document.getElementById('formError');
+
+    if (!title || !issueVal || !returnVal) { showErr(errEl, 'Please fill in all fields.'); return; }
+    const issue = new Date(issueVal), ret = new Date(returnVal);
+    if (ret < issue) { showErr(errEl, 'Return date cannot be before issue date.'); return; }
+    errEl.classList.add('hidden');
+
+    const totalDays = Math.floor((ret - issue) / 86400000);
+    const allowed   = ALLOWED_DAYS[bookType];
+    const overdue   = Math.max(0, totalDays - allowed);
+    const rate      = FINE_RATES[bookType];
+    const fine      = overdue * rate;
+
+    fineData = { title, issueVal, returnVal, bookType, totalDays, allowed, overdue, rate, fine };
+    renderFine();
+    show('finePanel');
+    scroll('finePanel');
+  }
+
+  function renderFine() {
+    const { title, bookType, totalDays, allowed, overdue, rate, fine } = fineData;
+    const banner = document.getElementById('fineBanner');
+    if (overdue === 0) {
+      banner.className = 'fine-banner ontime';
+      banner.innerHTML = `<div class="sublabel">Status</div><div class="amount">₹0.00</div><div class="sublabel">"${title}" returned on time — no fine!</div>`;
+      hide('payBtn');
+    } else {
+      banner.className = 'fine-banner overdue';
+      banner.innerHTML = `<div class="sublabel">Fine Amount</div><div class="amount">₹${fine}.00</div><div class="sublabel">"${title}" is ${overdue} day(s) overdue</div>`;
+      show('payBtn');
+    }
+    const rows = [
+      ['Book Type', cap(bookType)],
+      ['Days Borrowed', totalDays + ' day(s)'],
+      ['Allowed Period', allowed + ' day(s)'],
+      ['Overdue Days', overdue + ' day(s)'],
+      ['Rate', '₹' + rate + ' / day'],
+      ['Total Fine', '₹' + fine + '.00'],
+    ];
+    document.getElementById('breakdownRows').innerHTML = rows.map(([k,v]) =>
+      `<div class="breakdown-row"><span>${k}</span><span>${v}</span></div>`).join('');
+  }
+
+  function showPayment() {
+    show('paymentPanel');
+    scroll('paymentPanel');
+  }
+
+  function selectMethod(el, method) {
+    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMethod = method;
+    hide('payError');
+  }
+
+  function confirmPayment() {
+    if (!selectedMethod) { show('payError'); return; }
+    const now    = new Date();
+    const txnId  = 'TXN' + Math.random().toString(36).substring(2,10).toUpperCase();
+    document.getElementById('receiptDate').textContent = now.toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' });
+    document.getElementById('receiptTotal').textContent = '₹' + fineData.fine + '.00';
+    document.getElementById('receiptId').textContent = 'Transaction ID: ' + txnId;
+    const rows = [
+      ['Book Title',     fineData.title],
+      ['Book Type',      cap(fineData.bookType)],
+      ['Issue Date',     fmtDate(fineData.issueVal)],
+      ['Return Date',    fmtDate(fineData.returnVal)],
+      ['Overdue Days',   fineData.overdue + ' day(s)'],
+      ['Fine Rate',      '₹' + fineData.rate + '/day'],
+      ['Payment Method', selectedMethod],
+    ];
+    document.getElementById('receiptRows').innerHTML = rows.map(([k,v]) =>
+      `<div class="receipt-row"><span class="key">${k}</span><span class="val">${v}</span></div>`).join('');
+    hide('paymentPanel');
+    show('receiptPanel');
+    scroll('receiptPanel');
+  }
+
+  function resetForm() {
+    hide('finePanel');
+    hide('paymentPanel');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetAll() {
+    ['bookTitle','issueDate','returnDate'].forEach(id => document.getElementById(id).value = '');
+    document.querySelector('input[name="bookType"][value="circulating"]').checked = true;
+    ['finePanel','paymentPanel','receiptPanel'].forEach(hide);
+    selectedMethod = null; fineData = {};
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showErr(el, msg) { el.textContent = msg; el.classList.remove('hidden'); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function fmtDate(v) { return new Date(v).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); }
+</script>
+</body>
+</html>
